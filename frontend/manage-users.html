@@ -317,6 +317,106 @@
             justify-content: flex-end;
         }
 
+        /* FILTER BAR */
+        .filter-bar {
+            display: none;
+            background: var(--white);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+        .filter-bar.show { display: block; }
+        .filter-fields {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+        }
+        .filter-label-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            margin-bottom: 0.7rem;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            min-width: 140px;
+        }
+        .filter-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--gray-500);
+        }
+        .filter-select, .filter-date {
+            padding: 0.48rem 0.75rem;
+            border: 1.5px solid var(--gray-300);
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            color: var(--black);
+            background: var(--white);
+            outline: none;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .filter-select:focus, .filter-date:focus {
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px rgba(10,31,68,0.1);
+        }
+        .filter-actions-row {
+            display: flex;
+            align-items: flex-end;
+            padding-bottom: 0.05rem;
+        }
+        .active-filter-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: rgba(245,158,11,0.12);
+            color: var(--warning);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            margin-left: auto;
+        }
+
+        /* PRINT HEADER (screen hidden, print visible) */
+        .print-header { display: none; }
+
+        /* PRINT STYLES */
+        @media print {
+            .topbar, .sidebar, .filter-bar, .table-toolbar,
+            #actionCol, .tbl-btn, .col-actions,
+            .content-header .mode-badge { display: none !important; }
+            .print-header {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 2px solid #0a1f44;
+                margin-bottom: 1rem;
+                padding-bottom: 0.6rem;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .print-header-brand { font-size: 1.3rem; font-weight: 900; color: #0a1f44; }
+            .print-header-brand span { color: #f97316; }
+            .print-header-meta { font-size: 0.8rem; color: #555; }
+            body { background: white !important; }
+            .layout { display: block !important; }
+            .main-content { padding: 0.5rem 1rem !important; }
+            .table-container { box-shadow: none !important; border: 1px solid #ccc !important; border-radius: 4px !important; }
+            .data-table th, .data-table td { padding: 5px 8px !important; font-size: 10px !important; }
+            .content-header h1 { font-size: 1.1rem !important; }
+            .badge { background: #eee !important; color: #333 !important; }
+            @page { margin: 1.5cm; }
+        }
+
         @media (max-width: 900px) {
             .sidebar {
                 width: 190px;
@@ -414,10 +514,42 @@
                     fields.</div>
             </div>
 
+            <!-- FILTER BAR (View mode only) -->
+            <div class="filter-bar show" id="filterBar">
+                <div class="filter-label-title">🔽 Filter Users</div>
+                <div class="filter-fields">
+                    <div class="filter-group">
+                        <label class="filter-label">Loan Branch</label>
+                        <select class="filter-select" id="filterBranch" onchange="applyFilter()">
+                            <option value="">All Branches</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Village</label>
+                        <select class="filter-select" id="filterVillage" onchange="applyFilter()">
+                            <option value="">All Villages</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Due Date From</label>
+                        <input type="date" class="filter-date" id="filterDateFrom" onchange="applyFilter()" />
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Due Date To</label>
+                        <input type="date" class="filter-date" id="filterDateTo" onchange="applyFilter()" />
+                    </div>
+                    <div class="filter-actions-row">
+                        <button class="btn btn-ghost btn-sm" onclick="resetFilter()">✕ Reset</button>
+                    </div>
+                    <span id="activeFilterBadge" class="active-filter-badge" style="display:none;">⚡ Filtered</span>
+                </div>
+            </div>
+
             <!-- TABLE -->
             <div class="table-container">
                 <div class="table-toolbar">
                     <span class="user-count" id="userCount">Loading…</span>
+                    <button class="btn btn-outline btn-sm" id="printBtn" onclick="printTable()" style="margin-left:auto;">🖨️ Print</button>
                 </div>
                 <div class="table-scroll">
                     <table class="data-table" id="dataTable">
@@ -451,6 +583,16 @@
         </main>
     </div>
 
+    <!-- PRINT HEADER (visible only when printing) -->
+    <div class="print-header" id="printHeaderEl">
+        <div class="print-header-brand">G<span>Finance</span></div>
+        <div class="print-header-meta">
+            <div id="printReportTitle" style="font-weight: 800; font-size: 1.1rem; margin-bottom: 2px;">User Report</div>
+            <div id="printFilterSummary" style="font-size: 0.75rem; color: #666; font-style: italic;">All Users</div>
+            <div id="printDate" style="font-size: 0.7rem; color: #888; margin-top: 4px;"></div>
+        </div>
+    </div>
+
     <!-- DELETE CONFIRM MODAL -->
     <div class="overlay" id="deleteOverlay">
         <div class="modal">
@@ -481,6 +623,7 @@
             tbody.innerHTML = `<tr><td colspan="11"><div class="empty-state"><span class="emoji">⏳</span><p>Loading…</p></div></td></tr>`;
             try {
                 allUsers = await apiFetch('/users');
+                populateFilterOptions();
                 renderTable(allUsers, '');
             } catch (err) {
                 showToast(err.message, 'error');
@@ -507,9 +650,9 @@
                 const hl = (val) => query ? highlight(String(val || ''), query) : (val || '–');
                 let actionBtn = '';
                 if (currentMode === 'edit') {
-                    actionBtn = `<td class="col-actions"><button class="tbl-btn tbl-btn-edit" onclick="editUser(${u.id})">✏️ Edit</button></td>`;
+                    actionBtn = `<td class="col-actions"><button class="tbl-btn tbl-btn-edit" onclick="editUser('${u.id}')">✏️ Edit</button></td>`;
                 } else if (currentMode === 'delete') {
-                    actionBtn = `<td class="col-actions"><button class="tbl-btn tbl-btn-del" onclick="openDeleteModal(${u.id}, '${u.name.replace(/'/g, "\\'")}')">🗑️</button></td>`;
+                    actionBtn = `<td class="col-actions"><button class="tbl-btn tbl-btn-del" onclick="openDeleteModal('${u.id}', '${u.name.replace(/'/g, "\\'")}')">🗑️</button></td>`;
                 }
                 return `
           <tr>
@@ -549,6 +692,10 @@
             const badge = document.getElementById('modeBadge');
             badge.textContent = cfg.badge;
             badge.className = `mode-badge ${cfg.badgeClass}`;
+            // Show/hide filter bar (only in view mode)
+            document.getElementById('filterBar').classList.toggle('show', mode === 'view');
+            // Show/hide print button (only in view mode)
+            document.getElementById('printBtn').style.display = mode === 'view' ? '' : 'none';
             // Show/hide search bar
             document.getElementById('searchBarWrap').classList.toggle('show', mode === 'search');
             if (mode !== 'search') {
@@ -573,6 +720,81 @@
         function clearSearch() {
             document.getElementById('searchInput').value = '';
             renderTable(allUsers, '');
+        }
+
+        // ── Populate filter dropdowns from loaded data
+        function populateFilterOptions() {
+            const branches = [...new Set(allUsers.map(u => u.loan_branch).filter(Boolean))].sort();
+            const villages = [...new Set(allUsers.map(u => u.village).filter(Boolean))].sort();
+            const branchSel = document.getElementById('filterBranch');
+            const villageSel = document.getElementById('filterVillage');
+            const curBranch = branchSel.value;
+            const curVillage = villageSel.value;
+            branchSel.innerHTML = '<option value="">All Branches</option>' +
+                branches.map(b => `<option value="${b}">${b}</option>`).join('');
+            villageSel.innerHTML = '<option value="">All Villages</option>' +
+                villages.map(v => `<option value="${v}">${v}</option>`).join('');
+            branchSel.value = curBranch;
+            villageSel.value = curVillage;
+        }
+
+        // ── Apply active filters
+        function applyFilter() {
+            const branch = document.getElementById('filterBranch').value;
+            const village = document.getElementById('filterVillage').value;
+            const dateFrom = document.getElementById('filterDateFrom').value;
+            const dateTo = document.getElementById('filterDateTo').value;
+            let filtered = allUsers;
+            if (branch) filtered = filtered.filter(u => u.loan_branch === branch);
+            if (village) filtered = filtered.filter(u => u.village === village);
+            if (dateFrom) filtered = filtered.filter(u => u.due_date >= dateFrom);
+            if (dateTo) filtered = filtered.filter(u => u.due_date <= dateTo);
+            renderTable(filtered, '');
+            const hasFilter = branch || village || dateFrom || dateTo;
+            const badge = document.getElementById('activeFilterBadge');
+            badge.style.display = hasFilter ? 'inline-flex' : 'none';
+            badge.textContent = hasFilter ? `⚡ ${filtered.length} of ${allUsers.length} shown` : '';
+        }
+
+        // ── Reset all filters
+        function resetFilter() {
+            document.getElementById('filterBranch').value = '';
+            document.getElementById('filterVillage').value = '';
+            document.getElementById('filterDateFrom').value = '';
+            document.getElementById('filterDateTo').value = '';
+            document.getElementById('activeFilterBadge').style.display = 'none';
+            renderTable(allUsers, '');
+        }
+
+        // ── Print
+        function printTable() {
+            const branch = document.getElementById('filterBranch').value;
+            const village = document.getElementById('filterVillage').value;
+            const dateFrom = document.getElementById('filterDateFrom').value;
+            const dateTo = document.getElementById('filterDateTo').value;
+
+            const hasFilter = branch || village || dateFrom || dateTo;
+            const titleEl = document.getElementById('printReportTitle');
+            const summaryEl = document.getElementById('printFilterSummary');
+
+            if (hasFilter) {
+                titleEl.textContent = 'Filtered User Report';
+                let summary = [];
+                if (branch) summary.push(`Branch: ${branch}`);
+                if (village) summary.push(`Village: ${village}`);
+                if (dateFrom) summary.push(`From: ${formatDate(dateFrom)}`);
+                if (dateTo) summary.push(`To: ${formatDate(dateTo)}`);
+                summaryEl.textContent = 'Filters Applied: ' + summary.join(' | ');
+            } else {
+                titleEl.textContent = 'Full User Report';
+                summaryEl.textContent = 'Showing All registered users';
+            }
+
+            document.getElementById('printDate').textContent =
+                'Generated on ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }) +
+                ' at ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+            window.print();
         }
 
         // ── Edit
