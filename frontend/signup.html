@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up – GFinance</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, #1a3a8e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 460px;
+        }
+
+        .auth-brand {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--white);
+        }
+
+        .auth-brand span {
+            color: var(--blue-lighter);
+        }
+
+        .auth-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .auth-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--black);
+            margin-bottom: 0.3rem;
+            text-align: center;
+        }
+
+        .auth-sub {
+            font-size: 0.9rem;
+            color: var(--gray-500);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--gray-500);
+        }
+
+        .auth-footer a {
+            color: var(--blue);
+            font-weight: 700;
+        }
+
+        .auth-footer a:hover {
+            color: var(--navy);
+        }
+
+        .auth-icon-strip {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: var(--shadow-blue);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-brand">G<span>Finance</span></div>
+        <div class="auth-card">
+            <div class="auth-icon-strip">
+                <div class="auth-icon">🏦</div>
+            </div>
+            <h1 class="auth-title">Create Admin Account</h1>
+            <p class="auth-sub">Sign up to start managing your financial records.</p>
+            <form class="auth-form" id="signupForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="name">Full Name <span class="required">*</span></label>
+                    <input class="form-control" type="text" id="name" placeholder="Enter your full name" />
+                    <span class="form-error" id="nameErr">Name is required</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="phone">Phone Number <span class="required">*</span></label>
+                    <input class="form-control" type="text" id="phone" placeholder="10-digit phone number"
+                        maxlength="10" />
+                    <span class="form-error" id="phoneErr">Valid 10-digit phone number is required</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email ID <span class="required">*</span></label>
+                    <input class="form-control" type="email" id="email" placeholder="admin@example.com" />
+                    <span class="form-error" id="emailErr">Valid email is required</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password <span class="required">*</span></label>
+                    <input class="form-control" type="password" id="password" placeholder="Min. 6 characters" />
+                    <span class="form-error" id="passErr">Password (min 6 chars) is required</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Confirm Password <span
+                            class="required">*</span></label>
+                    <input class="form-control" type="password" id="confirmPassword"
+                        placeholder="Confirm your password" />
+                    <span class="form-error" id="confirmPassErr">Passwords must match</span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" style="margin-top:0.5rem;">Create
+                    Account</button>
+            </form>
+            <p class="auth-footer">Already have an account? <a href="login.html">Sign In</a></p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        redirectIfAuth();
+
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            let valid = true;
+            const name = document.getElementById('name');
+            const phone = document.getElementById('phone');
+            const email = document.getElementById('email');
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+
+            // Simple validations
+            if (!name.value.trim()) { name.classList.add('error'); document.getElementById('nameErr').classList.add('show'); valid = false; }
+            else { name.classList.remove('error'); document.getElementById('nameErr').classList.remove('show'); }
+
+            if (!/^\d{10}$/.test(phone.value.trim())) { phone.classList.add('error'); document.getElementById('phoneErr').classList.add('show'); valid = false; }
+            else { phone.classList.remove('error'); document.getElementById('phoneErr').classList.remove('show'); }
+
+            if (!email.value.trim() || !email.value.includes('@')) { email.classList.add('error'); document.getElementById('emailErr').classList.add('show'); valid = false; }
+            else { email.classList.remove('error'); document.getElementById('emailErr').classList.remove('show'); }
+
+            if (password.value.length < 6) { password.classList.add('error'); document.getElementById('passErr').classList.add('show'); valid = false; }
+            else { password.classList.remove('error'); document.getElementById('passErr').classList.remove('show'); }
+
+            if (confirmPassword.value !== password.value || !confirmPassword.value) { confirmPassword.classList.add('error'); document.getElementById('confirmPassErr').classList.add('show'); valid = false; }
+            else { confirmPassword.classList.remove('error'); document.getElementById('confirmPassErr').classList.remove('show'); }
+
+            if (!valid) return;
+
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = 'Creating account…'; btn.disabled = true;
+
+            try {
+                const data = await apiFetch('/auth/signup', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        name: name.value.trim(),
+                        phone: phone.value.trim(),
+                        email: email.value.trim(),
+                        password: password.value
+                    })
+                });
+                setAuth(data.token, data.admin);
+                showToast('Account created successfully!');
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+            } catch (err) {
+                showToast(err.message, 'error');
+                btn.textContent = 'Create Account'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

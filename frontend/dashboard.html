@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard – GFinance</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        body {
+            background: var(--gray-50);
+        }
+
+        /* ── TOP BAR ── */
+        .topbar {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+            padding: 0 2.5rem;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(10, 31, 68, 0.35);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .topbar-brand {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .topbar-brand span {
+            color: var(--blue-lighter);
+        }
+
+        .welcome-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            padding: 0.3rem 1rem;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+
+        .welcome-pill strong {
+            color: #90CAF9;
+            font-weight: 700;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .btn-settings {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            color: var(--white);
+            padding: 0.45rem 1.1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .btn-settings:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-settings.active {
+            background: var(--blue);
+            border-color: var(--blue);
+        }
+
+        /* ── SETTINGS PANEL ── */
+        .settings-panel {
+            background: var(--white);
+            border-bottom: 3px solid var(--blue);
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s;
+        }
+
+        .settings-panel.open {
+            max-height: 700px;
+            padding: 2rem 2.5rem 2.5rem;
+        }
+
+        .settings-inner {
+            max-width: 900px;
+        }
+
+        .settings-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--black);
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .settings-subtitle {
+            font-size: 0.88rem;
+            color: var(--gray-500);
+            margin-bottom: 1.8rem;
+        }
+
+        /* ── MAIN ── */
+        .main {
+            padding: 2.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Stats */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 1.4rem 1.5rem;
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            background: var(--blue-pale);
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--gray-500);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--navy);
+            line-height: 1.1;
+        }
+
+        /* Section heading */
+        .section-heading {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--black);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-heading::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gray-200), transparent);
+            border-radius: 1px;
+        }
+
+        /* Action Cards */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .action-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--navy), var(--blue));
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .action-card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            background: var(--blue-pale);
+        }
+
+        .action-card h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--black);
+        }
+
+        .action-card p {
+            font-size: 0.9rem;
+            color: var(--gray-500);
+            line-height: 1.6;
+        }
+
+        .action-card .action-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-top: auto;
+            color: var(--blue);
+            transition: var(--transition);
+        }
+
+        .action-card:hover .action-link {
+            gap: 0.6rem;
+            color: var(--navy);
+        }
+
+        /* Due Date Alerts */
+        .alert-section {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .alert-header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+            padding: 1.3rem 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .alert-header h2 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: #90CAF9;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.4);
+                opacity: 0.6;
+            }
+        }
+
+        .alert-empty {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--gray-500);
+        }
+
+        .alert-empty .emoji {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+
+        .due-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .due-table thead {
+            background: var(--gray-50);
+        }
+
+        .due-table th {
+            padding: 0.8rem 1.5rem;
+            text-align: left;
+            font-size: 0.77rem;
+            font-weight: 700;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .due-table td {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--gray-100);
+            font-size: 0.9rem;
+            color: var(--gray-700);
+        }
+
+        .due-table tr:hover td {
+            background: var(--blue-pale);
+        }
+
+        .due-urgency {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .due-urgency.today {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+        }
+
+        .due-urgency.soon {
+            background: rgba(21, 101, 192, 0.12);
+            color: var(--blue);
+        }
+
+        .due-urgency.upcoming {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                padding: 0 1rem;
+            }
+
+            .main {
+                padding: 1.5rem 1rem;
+            }
+
+            .settings-panel.open {
+                padding: 1.5rem 1rem;
+            }
+
+            .welcome-pill {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <div class="topbar-brand">G<span>Finance</span></div>
+            <div class="welcome-pill">👋 Welcome, <strong id="adminNamePill">Admin</strong></div>
+        </div>
+        <div class="topbar-right">
+            <button class="btn-settings" id="settingsBtn" onclick="toggleSettings()">⚙️ Settings</button>
+            <button class="btn btn-outline btn-sm" onclick="logout()">🚪 Logout</button>
+        </div>
+    </header>
+
+    <!-- SETTINGS PANEL -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-inner">
+            <h2 class="settings-title">⚙️ Admin Settings</h2>
+            <p class="settings-subtitle">Update your profile information and password.</p>
+            <form id="settingsForm" novalidate>
+                <div class="form-grid" style="max-width:700px;">
+                    <div class="form-group">
+                        <label class="form-label" for="sName">Full Name <span class="required">*</span></label>
+                        <input class="form-control" type="text" id="sName" placeholder="Full name" />
+                        <span class="form-error" id="sNameErr">Name is required</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sPhone">Phone Number <span class="required">*</span></label>
+                        <input class="form-control" type="text" id="sPhone" placeholder="10-digit phone"
+                            maxlength="10" />
+                        <span class="form-error" id="sPhoneErr">Valid 10-digit phone is required</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sEmail">Email Address <span class="required">*</span></label>
+                        <input class="form-control" type="email" id="sEmail" placeholder="Email" />
+                        <span class="form-error" id="sEmailErr">Valid email is required</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="sPass">New Password</label>
+                    <input class="form-control" type="password" id="sPass" placeholder="Leave blank to keep current" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="sConfirm">Confirm Password</label>
+                    <input class="form-control" type="password" id="sConfirm" placeholder="Repeat new password" />
+                    <span class="form-error" id="sConfirmErr">Passwords do not match</span>
+                </div>
+        </div>
+        <div style="margin-top:1.5rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="saveSettingsBtn">💾 Save Changes</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleSettings()">Cancel</button>
+        </div>
+        </form>
+    </div>
+    </div>
+
+    <!-- MAIN -->
+    <main class="main">
+        <!-- Stats -->
+        <div class="stats-row" id="statsRow">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div>
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value" id="statTotal">–</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏰</div>
+                <div>
+                    <div class="stat-label">Due This Week</div>
+                    <div class="stat-value" id="statDue">–</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div>
+                    <div class="stat-label">Total Loan Value</div>
+                    <div class="stat-value" id="statLoan">–</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div>
+                    <div class="stat-label">Avg. EMI</div>
+                    <div class="stat-value" id="statEmi">–</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section-heading">Quick Actions</div>
+        <div class="action-grid">
+            <div class="action-card" onclick="location.href='add-user.html'">
+                <div class="action-card-icon">➕</div>
+                <h3>Add New User</h3>
+                <p>Register a new user with their complete loan and contact details.</p>
+                <span class="action-link">Add User →</span>
+            </div>
+            <div class="action-card" onclick="location.href='manage-users.html'">
+                <div class="action-card-icon">📊</div>
+                <h3>Manage Users</h3>
+                <p>View, edit, delete or search through all registered users in an Excel-style table.</p>
+                <span class="action-link">Open Manager →</span>
+            </div>
+        </div>
+
+        <!-- Due Date Alerts -->
+        <div class="section-heading">Due Date Alerts</div>
+        <div class="alert-section">
+            <div class="alert-header">
+                <h2>
+                    <div class="pulse-dot"></div> ⏰ Upcoming Due Payments (Next 3 Days)
+                </h2>
+                <span
+                    style="background:rgba(255,255,255,0.15);color:#fff;padding:0.2rem 0.8rem;border-radius:999px;font-size:0.8rem;font-weight:700;"
+                    id="alertCount">Loading…</span>
+            </div>
+            <div class="alert-body" id="alertBody">
+                <div class="alert-empty"><span class="emoji">⏳</span>
+                    <p>Loading alerts…</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error('Not authenticated');
+        const admin = getAdmin();
+        if (admin) document.getElementById('adminNamePill').textContent = admin.name;
+
+        async function loadProfile() {
+            try {
+                const a = await apiFetch('/auth/me');
+                document.getElementById('sName').value = a.name || '';
+                document.getElementById('sPhone').value = a.phone || '';
+                document.getElementById('sEmail').value = a.email || '';
+            } catch {
+                const local = getAdmin();
+                if (local) {
+                    document.getElementById('sName').value = local.name || '';
+                    document.getElementById('sPhone').value = local.phone || '';
+                    document.getElementById('sEmail').value = local.email || '';
+                }
+            }
+        }
+
+        function toggleSettings() {
+            const panel = document.getElementById('settingsPanel');
+            const btn = document.getElementById('settingsBtn');
+            panel.classList.toggle('open');
+            btn.classList.toggle('active');
+            if (panel.classList.contains('open')) loadProfile();
+        }
+
+        document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            let valid = true;
+            const name = document.getElementById('sName'), phone = document.getElementById('sPhone'), email = document.getElementById('sEmail');
+            const pass = document.getElementById('sPass'), confirm = document.getElementById('sConfirm');
+
+            if (!name.value.trim()) { name.classList.add('error'); document.getElementById('sNameErr').classList.add('show'); valid = false; }
+            else { name.classList.remove('error'); document.getElementById('sNameErr').classList.remove('show'); }
+
+            if (!/^\d{10}$/.test(phone.value.trim())) { phone.classList.add('error'); document.getElementById('sPhoneErr').classList.add('show'); valid = false; }
+            else { phone.classList.remove('error'); document.getElementById('sPhoneErr').classList.remove('show'); }
+
+            if (!email.value.trim() || !email.value.includes('@')) { email.classList.add('error'); document.getElementById('sEmailErr').classList.add('show'); valid = false; }
+            else { email.classList.remove('error'); document.getElementById('sEmailErr').classList.remove('show'); }
+
+            if (pass.value && pass.value !== confirm.value) { confirm.classList.add('error'); document.getElementById('sConfirmErr').classList.add('show'); valid = false; }
+            else { confirm.classList.remove('error'); document.getElementById('sConfirmErr').classList.remove('show'); }
+
+            if (!valid) return;
+            const btn = document.getElementById('saveSettingsBtn');
+            btn.textContent = 'Saving…'; btn.disabled = true;
+            try {
+                const payload = { name: name.value.trim(), phone: phone.value.trim(), email: email.value.trim() };
+                if (pass.value) payload.password = pass.value;
+                const data = await apiFetch('/auth/profile', { method: 'PUT', body: JSON.stringify(payload) });
+                setAuth(data.token, data.admin);
+                document.getElementById('adminNamePill').textContent = data.admin.name;
+                showToast('Profile updated successfully!');
+                toggleSettings();
+            } catch (err) { showToast(err.message, 'error'); }
+            finally { btn.textContent = '💾 Save Changes'; btn.disabled = false; }
+        });
+
+        async function loadStats() {
+            try {
+                const users = await apiFetch('/users');
+                document.getElementById('statTotal').textContent = users.length;
+                const totalLoan = users.reduce((s, u) => s + (u.total_amount || 0), 0);
+                const avgEmi = users.length ? users.reduce((s, u) => s + (u.monthly_emi || 0), 0) / users.length : 0;
+                document.getElementById('statLoan').textContent = formatCurrency(totalLoan);
+                document.getElementById('statEmi').textContent = formatCurrency(Math.round(avgEmi));
+            } catch { }
+        }
+
+        async function loadAlerts() {
+            const body = document.getElementById('alertBody');
+            const countEl = document.getElementById('alertCount');
+            try {
+                const users = await apiFetch('/users/due-soon');
+                document.getElementById('statDue').textContent = users.length;
+                countEl.textContent = `${users.length} Alert${users.length !== 1 ? 's' : ''}`;
+                if (users.length === 0) { body.innerHTML = `<div class="alert-empty"><span class="emoji">✅</span><p>No upcoming due payments in the next 3 days.</p></div>`; return; }
+                const today = new Date().toISOString().split('T')[0];
+                const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+                const rows = users.map(u => {
+                    let cls = 'upcoming', lbl = 'In 3 days';
+                    if (u.due_date === today) { cls = 'today'; lbl = '🔴 Today'; }
+                    else if (u.due_date === tomorrow) { cls = 'soon'; lbl = '🔵 Tomorrow'; }
+                    return `<tr><td><strong>${u.name}</strong></td><td>📞 ${u.phone}</td><td>${formatDate(u.due_date)}</td><td><strong>${formatCurrency(u.monthly_emi)}</strong></td><td><span class="due-urgency ${cls}">${lbl}</span></td></tr>`;
+                }).join('');
+                body.innerHTML = `<table class="due-table"><thead><tr><th>Name</th><th>Phone</th><th>Due Date</th><th>Monthly EMI</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+            } catch {
+                body.innerHTML = `<div class="alert-empty"><span class="emoji">⚠️</span><p>Could not load alerts.</p></div>`;
+                countEl.textContent = '–'; document.getElementById('statDue').textContent = '–';
+            }
+        }
+
+        function logout() { clearAuth(); showToast('Logged out', 'success'); setTimeout(() => window.location.href = 'index.html', 600); }
+        loadStats(); loadAlerts();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login – GFinance</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, #1a3a8e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .auth-brand {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--white);
+        }
+
+        .auth-brand span {
+            color: var(--blue-lighter);
+        }
+
+        .auth-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .auth-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--black);
+            margin-bottom: 0.3rem;
+            text-align: center;
+        }
+
+        .auth-sub {
+            font-size: 0.9rem;
+            color: var(--gray-500);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--gray-500);
+        }
+
+        .auth-footer a {
+            color: var(--blue);
+            font-weight: 700;
+        }
+
+        .auth-footer a:hover {
+            color: var(--navy);
+        }
+
+        .auth-icon-strip {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: var(--shadow-blue);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-brand">G<span>Finance</span></div>
+        <div class="auth-card">
+            <div class="auth-icon-strip">
+                <div class="auth-icon">🏦</div>
+            </div>
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-sub">Sign in using your phone number or email.</p>
+            <form class="auth-form" id="loginForm" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="identifier">Phone Number or Email <span
+                            class="required">*</span></label>
+                    <input class="form-control" type="text" id="identifier" placeholder="Enter phone or email" />
+                    <span class="form-error" id="idErr">Phone number or Email is required</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password <span class="required">*</span></label>
+                    <input class="form-control" type="password" id="password" placeholder="Enter your password" />
+                    <span class="form-error" id="passErr">Password is required</span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" style="margin-top:0.5rem;">Sign
+                    In</button>
+            </form>
+            <p class="auth-footer">Don't have an account? <a href="signup.html">Sign Up</a></p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        redirectIfAuth();
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            let valid = true;
+            const identifier = document.getElementById('identifier');
+            const password = document.getElementById('password');
+
+            if (!identifier.value.trim()) { identifier.classList.add('error'); document.getElementById('idErr').classList.add('show'); valid = false; }
+            else { identifier.classList.remove('error'); document.getElementById('idErr').classList.remove('show'); }
+
+            if (!password.value.trim()) { password.classList.add('error'); document.getElementById('passErr').classList.add('show'); valid = false; }
+            else { password.classList.remove('error'); document.getElementById('passErr').classList.remove('show'); }
+
+            if (!valid) return;
+
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = 'Signing in…'; btn.disabled = true;
+
+            try {
+                const data = await apiFetch('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        identifier: identifier.value.trim(),
+                        password: password.value
+                    })
+                });
+                setAuth(data.token, data.admin);
+                showToast('Login successful!');
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
+            } catch (err) {
+                showToast(err.message, 'error');
+                btn.textContent = 'Sign In'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GFinance – Manage Your Financial Future</title>
+    <meta name="description"
+        content="GFinance helps you manage user financial records, track loan payments, and monitor due dates efficiently." />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        body {
+            background: var(--white);
+            overflow-x: hidden;
+        }
+
+        .landing-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 70px;
+            background: var(--navy);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(10, 31, 68, 0.3);
+        }
+
+        .brand {
+            font-size: 1.7rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .brand span {
+            color: var(--blue-lighter);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        /* HERO */
+        .hero {
+            min-height: calc(100vh - 70px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 1.5rem;
+            background: linear-gradient(160deg, #fff 50%, var(--blue-pale) 100%);
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(21, 101, 192, 0.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--blue-pale);
+            color: var(--blue);
+            border: 1px solid rgba(21, 101, 192, 0.2);
+            padding: 0.4rem 1.1rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+        }
+
+        .hero-quote {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            color: var(--black);
+            line-height: 1.15;
+            max-width: 820px;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .hero-quote .accent {
+            color: var(--blue);
+        }
+
+        .hero-sub {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: var(--gray-600);
+            max-width: 580px;
+            margin-bottom: 3rem;
+            line-height: 1.7;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .hero-cta .btn-lg {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* FEATURES */
+        .features {
+            background: var(--gray-50);
+            padding: 5rem 1.5rem;
+        }
+
+        .features-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .features-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--black);
+            margin-bottom: 0.5rem;
+        }
+
+        .features-subtitle {
+            text-align: center;
+            color: var(--gray-500);
+            margin-bottom: 3rem;
+            font-size: 1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.2rem;
+            background: var(--blue-pale);
+        }
+
+        .feature-card h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--black);
+        }
+
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--gray-500);
+            line-height: 1.6;
+        }
+
+        /* FOOTER */
+        .footer {
+            background: var(--navy-dark);
+            color: rgba(255, 255, 255, 0.55);
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.875rem;
+        }
+
+        .footer span {
+            color: var(--blue-lighter);
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="landing-nav">
+        <div class="brand">G<span>Finance</span></div>
+        <div class="nav-links">
+            <a href="login.html" class="btn btn-outline">Login</a>
+            <a href="signup.html" class="btn btn-primary">Sign Up</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-badge">✦ Financial Management Platform</div>
+        <h1 class="hero-quote">
+            "The goal isn't <span class="accent">more money.</span><br />The goal is living life<br />on your terms."
+        </h1>
+        <p class="hero-sub">
+            GFinance helps you manage user financial records, track loan payments, and monitor due dates efficiently —
+            all in one place.
+        </p>
+        <div class="hero-cta">
+            <a href="signup.html" class="btn btn-primary btn-lg">Get Started →</a>
+            <a href="login.html" class="btn btn-ghost-navy btn-lg">Admin Login</a>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="features-inner">
+            <h2 class="features-title">Everything You Need</h2>
+            <p class="features-subtitle">Powerful tools designed for financial administrators</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">👤</div>
+                    <h3>User Management</h3>
+                    <p>Add, edit and delete users with complete financial profiles including loan details and contact
+                        info.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Loan Tracking</h3>
+                    <p>Track total loan amounts, monthly EMIs, and remaining installments for every user in real time.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⏰</div>
+                    <h3>Due Date Alerts</h3>
+                    <p>Automatically notified of upcoming EMI due dates within the next 3 days — never miss a payment.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Smart Search</h3>
+                    <p>Find any user instantly by name, phone, or email with real-time highlighted search results.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">© 2024 <span>GFinance</span>. All rights reserved.</footer>
+
+    <script src="js/api.js"></script>
+    <script>redirectIfAuth();</script>
+</body>
+
+</html>

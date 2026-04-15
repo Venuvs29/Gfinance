@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Users – GFinance</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        body {
+            background: var(--gray-50);
+        }
+
+        /* TOP BAR */
+        .topbar {
+            background: var(--navy);
+            padding: 0 2rem;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(10, 31, 68, 0.28);
+        }
+
+        .topbar-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .topbar-brand span {
+            color: var(--orange);
+        }
+
+        .topbar-nav {
+            display: flex;
+            gap: 0.7rem;
+            align-items: center;
+        }
+
+        /* LAYOUT */
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 68px);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 230px;
+            flex-shrink: 0;
+            background: var(--white);
+            border-right: 1px solid var(--gray-200);
+            box-shadow: 2px 0 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+            gap: 0.5rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 0 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .sidebar-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            background: transparent;
+            border: none;
+            text-align: left;
+            transition: var(--transition);
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .sidebar-btn:hover {
+            background: var(--gray-100);
+            color: var(--navy);
+        }
+
+        .sidebar-btn.active {
+            background: var(--navy);
+            color: var(--white);
+        }
+
+        .sidebar-btn .sb-icon {
+            font-size: 1.1rem;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background: var(--gray-200);
+            margin: 0.5rem 0;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-x: auto;
+            min-width: 0;
+        }
+
+        /* PAGE HEADER */
+        .content-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .content-header h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--black);
+        }
+
+        .content-header p {
+            font-size: 0.88rem;
+            color: var(--gray-500);
+        }
+
+        /* SEARCH BAR */
+        .search-bar-wrap {
+            display: none;
+            margin-bottom: 1.5rem;
+            background: var(--white);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+            padding: 1rem 1.2rem;
+        }
+
+        .search-bar-wrap.show {
+            display: block;
+        }
+
+        .search-input-row {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border: 1.5px solid var(--gray-300);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px rgba(10, 31, 68, 0.1);
+        }
+
+        .search-hint {
+            font-size: 0.8rem;
+            color: var(--gray-400);
+            margin-top: 0.5rem;
+        }
+
+        /* MODE BADGE */
+        .mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .mode-badge.edit {
+            background: rgba(10, 31, 68, 0.08);
+            color: var(--navy);
+        }
+
+        .mode-badge.delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .mode-badge.search {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--warning);
+        }
+
+        .mode-badge.view {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        /* TABLE */
+        .table-container {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .user-count {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        .data-table th:first-child {
+            border-radius: 0;
+        }
+
+        /* ACTION BUTTONS IN TABLE */
+        .tbl-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.7rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tbl-btn-edit {
+            background: rgba(10, 31, 68, 0.08);
+            color: var(--navy);
+        }
+
+        .tbl-btn-edit:hover {
+            background: var(--navy);
+            color: var(--white);
+        }
+
+        .tbl-btn-del {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .tbl-btn-del:hover {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray-400);
+        }
+
+        .empty-state .emoji {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+        }
+
+        /* DELETE MODAL */
+        .modal-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--black);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-body {
+            font-size: 0.92rem;
+            color: var(--gray-600);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 190px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 0.7rem;
+                gap: 0.4rem;
+                border-right: none;
+                border-bottom: 1px solid var(--gray-200);
+                flex-wrap: nowrap;
+            }
+
+            .sidebar-title,
+            .sidebar-divider,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar-btn {
+                white-space: nowrap;
+                padding: 0.5rem 0.9rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <div class="topbar-brand">G<span>Finance</span></div>
+        <div class="topbar-nav">
+            <a href="dashboard.html" class="btn btn-outline btn-sm">← Dashboard</a>
+            <a href="add-user.html" class="btn btn-primary btn-sm">➕ Add User</a>
+        </div>
+    </header>
+
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-title">Actions</div>
+            <button class="sidebar-btn active" id="btn-view" onclick="setMode('view')">
+                <span class="sb-icon">👁️</span> All Users
+            </button>
+            <button class="sidebar-btn" id="btn-edit" onclick="setMode('edit')">
+                <span class="sb-icon">✏️</span> Edit User
+            </button>
+            <button class="sidebar-btn" id="btn-delete" onclick="setMode('delete')">
+                <span class="sb-icon">🗑️</span> Delete User
+            </button>
+            <button class="sidebar-btn" id="btn-search" onclick="setMode('search')">
+                <span class="sb-icon">🔍</span> Search User
+            </button>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-bottom">
+                <button class="sidebar-btn" onclick="loadUsers()" title="Refresh">
+                    <span class="sb-icon">🔄</span> Refresh
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main-content">
+            <!-- CONTENT HEADER -->
+            <div class="content-header">
+                <div>
+                    <h1 id="pageTitle">All Users</h1>
+                    <p id="pageSubtitle">Viewing all registered users</p>
+                </div>
+                <span id="modeBadge" class="mode-badge view">👁️ View Mode</span>
+            </div>
+
+            <!-- SEARCH BAR -->
+            <div class="search-bar-wrap" id="searchBarWrap">
+                <div class="search-input-row">
+                    <input type="text" class="search-input" id="searchInput"
+                        placeholder="Search by name, phone or email…" oninput="doSearch()" />
+                    <button class="btn btn-ghost btn-sm" onclick="clearSearch()">Clear</button>
+                </div>
+                <div class="search-hint">Results are highlighted in yellow. Searching across Name, Phone, and Email
+                    fields.</div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-container">
+                <div class="table-toolbar">
+                    <span class="user-count" id="userCount">Loading…</span>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table" id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Village</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Loan Branch</th>
+                                <th>Total Amount</th>
+                                <th>Monthly EMI</th>
+                                <th>Due Date</th>
+                                <th>Remaining EMIs</th>
+                                <th id="actionCol" class="col-actions" style="display:none;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="11">
+                                    <div class="empty-state"><span class="emoji">⏳</span>
+                                        <p>Loading users…</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- DELETE CONFIRM MODAL -->
+    <div class="overlay" id="deleteOverlay">
+        <div class="modal">
+            <div class="modal-title">🗑️ Delete User</div>
+            <div class="modal-body" id="deleteModalBody">
+                Are you sure you want to delete <strong id="deleteUserName"></strong>?<br />
+                This action <strong>cannot be undone</strong>.
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">🗑️ Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error('Not authenticated');
+
+        let allUsers = [];
+        let currentMode = 'view';
+        let pendingDeleteId = null;
+        let pendingDeleteName = '';
+
+        // ── Load all users
+        async function loadUsers() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = `<tr><td colspan="11"><div class="empty-state"><span class="emoji">⏳</span><p>Loading…</p></div></td></tr>`;
+            try {
+                allUsers = await apiFetch('/users');
+                renderTable(allUsers, '');
+            } catch (err) {
+                showToast(err.message, 'error');
+                tbody.innerHTML = `<tr><td colspan="11"><div class="empty-state"><span class="emoji">⚠️</span><p>Failed to load users</p></div></td></tr>`;
+            }
+        }
+
+        // ── Render table
+        function renderTable(users, query) {
+            const tbody = document.getElementById('tableBody');
+            document.getElementById('userCount').textContent = `${users.length} user${users.length !== 1 ? 's' : ''}`;
+
+            if (users.length === 0) {
+                const msg = query ? 'No results found for your search.' : 'No users registered yet.';
+                const emoji = query ? '🔍' : '👥';
+                tbody.innerHTML = `<tr><td colspan="11"><div class="empty-state"><span class="emoji">${emoji}</span><p>${msg}</p></div></td></tr>`;
+                return;
+            }
+
+            const showAction = currentMode === 'edit' || currentMode === 'delete';
+            document.getElementById('actionCol').style.display = showAction ? '' : 'none';
+
+            tbody.innerHTML = users.map((u, i) => {
+                const hl = (val) => query ? highlight(String(val || ''), query) : (val || '–');
+                let actionBtn = '';
+                if (currentMode === 'edit') {
+                    actionBtn = `<td class="col-actions"><button class="tbl-btn tbl-btn-edit" onclick="editUser(${u.id})">✏️ Edit</button></td>`;
+                } else if (currentMode === 'delete') {
+                    actionBtn = `<td class="col-actions"><button class="tbl-btn tbl-btn-del" onclick="openDeleteModal(${u.id}, '${u.name.replace(/'/g, "\\'")}')">🗑️</button></td>`;
+                }
+                return `
+          <tr>
+            <td style="color:var(--gray-400);font-size:0.8rem;">${i + 1}</td>
+            <td><strong>${hl(u.name)}</strong></td>
+            <td>${hl(u.village)}</td>
+            <td>${hl(u.phone)}</td>
+            <td>${hl(u.email || '–')}</td>
+            <td>${u.loan_branch || '–'}</td>
+            <td><strong>${formatCurrency(u.total_amount)}</strong></td>
+            <td>${formatCurrency(u.monthly_emi)}</td>
+            <td>${formatDate(u.due_date)}</td>
+            <td><span class="badge badge-navy">${u.remaining_emis}</span></td>
+            ${showAction ? actionBtn : ''}
+          </tr>`;
+            }).join('');
+        }
+
+        // ── Set sidebar mode
+        const modeConfig = {
+            view: { title: 'All Users', subtitle: 'Viewing all registered users', badge: '👁️ View Mode', badgeClass: 'view' },
+            edit: { title: 'Edit User', subtitle: 'Click Edit on a row to modify user', badge: '✏️ Edit Mode', badgeClass: 'edit' },
+            delete: { title: 'Delete User', subtitle: 'Click 🗑️ to remove a user', badge: '🗑️ Delete Mode', badgeClass: 'delete' },
+            search: { title: 'Search User', subtitle: 'Type to filter by name, phone, email', badge: '🔍 Search Mode', badgeClass: 'search' }
+        };
+
+        function setMode(mode) {
+            currentMode = mode;
+            // Update sidebar buttons
+            ['view', 'edit', 'delete', 'search'].forEach(m => {
+                document.getElementById(`btn-${m}`).classList.toggle('active', m === mode);
+            });
+            // Update header
+            const cfg = modeConfig[mode];
+            document.getElementById('pageTitle').textContent = cfg.title;
+            document.getElementById('pageSubtitle').textContent = cfg.subtitle;
+            const badge = document.getElementById('modeBadge');
+            badge.textContent = cfg.badge;
+            badge.className = `mode-badge ${cfg.badgeClass}`;
+            // Show/hide search bar
+            document.getElementById('searchBarWrap').classList.toggle('show', mode === 'search');
+            if (mode !== 'search') {
+                document.getElementById('searchInput').value = '';
+                renderTable(allUsers, '');
+            } else {
+                doSearch();
+            }
+        }
+
+        // ── Search
+        function doSearch() {
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (!q) { renderTable(allUsers, ''); return; }
+            const filtered = allUsers.filter(u =>
+                (u.name || '').toLowerCase().includes(q) ||
+                (u.phone || '').toLowerCase().includes(q) ||
+                (u.email || '').toLowerCase().includes(q)
+            );
+            renderTable(filtered, q);
+        }
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            renderTable(allUsers, '');
+        }
+
+        // ── Edit
+        function editUser(id) {
+            window.location.href = `add-user.html?id=${id}`;
+        }
+
+        // ── Delete modal
+        function openDeleteModal(id, name) {
+            pendingDeleteId = id;
+            pendingDeleteName = name;
+            document.getElementById('deleteUserName').textContent = name;
+            document.getElementById('deleteOverlay').classList.add('active');
+        }
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            document.getElementById('deleteOverlay').classList.remove('active');
+        }
+        async function confirmDelete() {
+            if (!pendingDeleteId) return;
+            const btn = document.getElementById('confirmDeleteBtn');
+            btn.textContent = 'Deleting…'; btn.disabled = true;
+            try {
+                await apiFetch(`/users/${pendingDeleteId}`, { method: 'DELETE' });
+                closeDeleteModal();
+                showToast(`"${pendingDeleteName}" deleted successfully`);
+                await loadUsers();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.textContent = '🗑️ Delete'; btn.disabled = false;
+            }
+        }
+
+        // Close modal on overlay click
+        document.getElementById('deleteOverlay').addEventListener('click', function (e) {
+            if (e.target === this) closeDeleteModal();
+        });
+
+        // Init
+        loadUsers();
+    </script>
+</body>
+
+</html>

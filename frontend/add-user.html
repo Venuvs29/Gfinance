@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add User – GFinance</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        body {
+            background: var(--gray-50);
+        }
+
+        .topbar {
+            background: var(--navy);
+            padding: 0 2.5rem;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(10, 31, 68, 0.28);
+        }
+
+        .topbar-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .topbar-brand span {
+            color: var(--orange);
+        }
+
+        .topbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .content {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+
+        .form-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+        }
+
+        .form-card-header {
+            background: linear-gradient(135deg, var(--navy) 0%, #1a3a6e 100%);
+            padding: 1.8rem 2.2rem;
+        }
+
+        .form-card-header h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--white);
+            margin-bottom: 0.2rem;
+        }
+
+        .form-card-header p {
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        .form-body {
+            padding: 2.2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--orange);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--gray-100);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 0.8rem;
+            padding: 1.5rem 2.2rem;
+            background: var(--gray-50);
+            border-top: 1px solid var(--gray-200);
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                padding: 0 1rem;
+            }
+
+            .form-body {
+                padding: 1.5rem 1rem;
+            }
+
+            .form-actions {
+                padding: 1.2rem 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div class="topbar-brand">G<span>Finance</span></div>
+        <div class="topbar-nav">
+            <a href="dashboard.html" class="btn btn-outline btn-sm">← Dashboard</a>
+            <a href="manage-users.html" class="btn btn-outline btn-sm">📊 Manage</a>
+        </div>
+    </header>
+
+    <div class="content">
+        <div class="form-card">
+            <div class="form-card-header">
+                <h1 id="formTitle">➕ Add New User</h1>
+                <p id="formSubtitle">Fill in the user's details and loan information</p>
+            </div>
+            <form id="userForm" novalidate>
+                <div class="form-body">
+                    <!-- USER DETAILS -->
+                    <div class="form-section">
+                        <div class="form-section-title">👤 User Details</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="name">Full Name <span class="required">*</span></label>
+                                <input class="form-control" type="text" id="name" placeholder="Enter full name" />
+                                <span class="form-error" id="nameErr">Name is required</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="village">Village <span class="required">*</span></label>
+                                <input class="form-control" type="text" id="village" placeholder="Enter village/town" />
+                                <span class="form-error" id="villageErr">Village is required</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="phone">Phone Number <span
+                                        class="required">*</span></label>
+                                <input class="form-control" type="tel" id="phone" placeholder="10-digit number"
+                                    maxlength="10" />
+                                <span class="form-error" id="phoneErr">Phone must be exactly 10 digits</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="email">Email Address</label>
+                                <input class="form-control" type="email" id="email" placeholder="Optional" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="loan_branch">Loan Branch <span
+                                        class="required">*</span></label>
+                                <input class="form-control" type="text" id="loan_branch"
+                                    placeholder="e.g. Hyderabad Main Branch" />
+                                <span class="form-error" id="branchErr">Loan branch is required</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LOAN DETAILS -->
+                    <div class="form-section">
+                        <div class="form-section-title">💰 Loan & Payment Details</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="total_amount">Total Loan Amount (₹) <span
+                                        class="required">*</span></label>
+                                <input class="form-control" type="number" id="total_amount" placeholder="e.g. 500000"
+                                    min="0" />
+                                <span class="form-error" id="amountErr">Total amount is required</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="monthly_emi">Monthly EMI (₹) <span
+                                        class="required">*</span></label>
+                                <input class="form-control" type="number" id="monthly_emi" placeholder="e.g. 12000"
+                                    min="0" />
+                                <span class="form-error" id="emiErr">Monthly EMI is required</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="due_date">Due Date <span
+                                        class="required">*</span></label>
+                                <input class="form-control" type="date" id="due_date" />
+                                <span class="form-error" id="dueDateErr">Due date is required</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="remaining_emis">Remaining EMIs <span
+                                        class="required">*</span></label>
+                                <input class="form-control" type="number" id="remaining_emis" placeholder="e.g. 36"
+                                    min="0" />
+                                <span class="form-error" id="remainingErr">Remaining EMIs is required</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">💾 Save User</button>
+                    <button type="button" class="btn btn-ghost" onclick="history.back()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error('Not authenticated');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const editId = urlParams.get('id');
+        let isEdit = !!editId;
+
+        // ── If edit mode, load existing data
+        if (isEdit) {
+            document.getElementById('formTitle').textContent = '✏️ Edit User';
+            document.getElementById('formSubtitle').textContent = 'Update the user information below';
+            document.getElementById('submitBtn').textContent = '💾 Update User';
+
+            apiFetch(`/users/${editId}`)
+                .then(user => {
+                    document.getElementById('name').value = user.name || '';
+                    document.getElementById('village').value = user.village || '';
+                    document.getElementById('phone').value = user.phone || '';
+                    document.getElementById('email').value = user.email || '';
+                    document.getElementById('loan_branch').value = user.loan_branch || '';
+                    document.getElementById('total_amount').value = user.total_amount || '';
+                    document.getElementById('monthly_emi').value = user.monthly_emi || '';
+                    document.getElementById('due_date').value = user.due_date || '';
+                    document.getElementById('remaining_emis').value = user.remaining_emis || '';
+                })
+                .catch(err => { showToast('Could not load user data: ' + err.message, 'error'); });
+        }
+
+        // ── Validate helper
+        function validateField(id, errId, condition) {
+            const el = document.getElementById(id);
+            const err = document.getElementById(errId);
+            if (!condition(el.value)) {
+                el.classList.add('error'); err.classList.add('show'); return false;
+            }
+            el.classList.remove('error'); err.classList.remove('show'); return true;
+        }
+
+        // ── Submit
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            let valid = true;
+            valid = validateField('name', 'nameErr', v => v.trim()) && valid;
+            valid = validateField('village', 'villageErr', v => v.trim()) && valid;
+            valid = validateField('phone', 'phoneErr', v => /^\d{10}$/.test(v.trim())) && valid;
+            valid = validateField('loan_branch', 'branchErr', v => v.trim()) && valid;
+            valid = validateField('total_amount', 'amountErr', v => v !== '' && Number(v) >= 0) && valid;
+            valid = validateField('monthly_emi', 'emiErr', v => v !== '' && Number(v) >= 0) && valid;
+            valid = validateField('due_date', 'dueDateErr', v => v !== '') && valid;
+            valid = validateField('remaining_emis', 'remainingErr', v => v !== '' && Number(v) >= 0) && valid;
+            if (!valid) { showToast('Please fix the highlighted errors', 'error'); return; }
+
+            const payload = {
+                name: document.getElementById('name').value.trim(),
+                village: document.getElementById('village').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                email: document.getElementById('email').value.trim() || null,
+                loan_branch: document.getElementById('loan_branch').value.trim(),
+                total_amount: Number(document.getElementById('total_amount').value),
+                monthly_emi: Number(document.getElementById('monthly_emi').value),
+                due_date: document.getElementById('due_date').value,
+                remaining_emis: Number(document.getElementById('remaining_emis').value)
+            };
+
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = isEdit ? 'Updating…' : 'Saving…'; btn.disabled = true;
+
+            try {
+                if (isEdit) {
+                    await apiFetch(`/users/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
+                    showToast('User updated successfully!');
+                } else {
+                    await apiFetch('/users', { method: 'POST', body: JSON.stringify(payload) });
+                    showToast('User added successfully!');
+                }
+                setTimeout(() => window.location.href = 'manage-users.html', 900);
+            } catch (err) {
+                showToast(err.message, 'error');
+                btn.textContent = isEdit ? '💾 Update User' : '💾 Save User'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
